@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ContestMark from "./ContestMark";
-import { REGISTRATION_OPEN, YEAR } from "@/app/lib/contest";
+import { REGISTRATION_OPEN, VOTE_OPEN, YEAR } from "@/app/lib/contest";
 
 const MENU = [
   { href: "/", label: "Accueil" },
+  ...(VOTE_OPEN ? [{ href: "/vote", label: "Vote" }] : []),
   { href: "/galerie", label: "Éditions passées" },
   { href: "/conditions", label: "Règlement" },
   { href: "/faq", label: "FAQ" },
@@ -39,7 +40,7 @@ export default function SiteHeader() {
       <div className="flag-stripe" aria-hidden="true" />
       <div className="site-head-row page-wrap">
         <Link className="logo" href="/" aria-label={`MBAYA CODE CONTEST ${YEAR}, accueil`} onClick={close}>
-          <ContestMark className="logo-mark" />
+          <ContestMark variant="mark" className="logo-mark" />
           <span className="logo-text">
             MBAYA<span className="logo-text-accent">_CODE</span>
           </span>

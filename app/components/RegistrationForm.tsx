@@ -24,7 +24,7 @@ import {
 import { clearDraft, loadDraft, saveDraft } from "@/app/lib/draft";
 import { hasPhone, normalizeEmail, normalizePhone, type VerificationChannel } from "@/app/lib/verification";
 
-const MEMBER_FIELDS: (keyof Member)[] = ["prenom", "nom", "sexe", "telephone", "email", "etablissement", "etablissementCustom", "niveau", "specialite"];
+const MEMBER_FIELDS: (keyof Member)[] = ["prenom", "nom", "sexe", "telephone", "email", "etablissement", "etablissementCustom", "niveau", "specialite", "premiereInscription"];
 const PROJECT_FIELDS: (keyof Project)[] = ["titre", "descriptif", "langages", "autres"];
 const DUPLICATE_EMAIL = "Cette adresse est déjà utilisée par un autre membre.";
 const proofKey = (channel: VerificationChannel, value: string) =>
@@ -276,6 +276,7 @@ export default function RegistrationForm({ type }: { type: RegistrationType }) {
                 </button>
               )}
               <MemberFields
+                team={team}
                 index={index}
                 member={member}
                 rawErrors={memberErrors[index]}
@@ -384,7 +385,8 @@ export default function RegistrationForm({ type }: { type: RegistrationType }) {
             {sending ? "Envoi de l'inscription…" : `Envoyer mon inscription ${YEAR}`}
           </button>
           <p className="legal-note">
-            Vos informations servent uniquement à l&apos;organisation du concours. Voir le <Link href="/conditions">règlement</Link>.
+            Vos informations servent uniquement à l&apos;organisation du concours. Pour le vote du public, le titre, la description et
+            les technologies du projet, le nom de l&apos;équipe (ou du participant seul) et l&apos;établissement peuvent être publiés. Voir le <Link href="/conditions">règlement</Link>.
           </p>
         </FormSection>
       </div>
@@ -406,6 +408,7 @@ function FormSection({ id, number, title, hint, children }: { id: string; number
 }
 
 function MemberFields({
+  team,
   index,
   member,
   rawErrors,
@@ -415,6 +418,7 @@ function MemberFields({
   onEdit,
   onLeave,
 }: {
+  team: boolean;
   index: number;
   member: Member;
   /** Errors regardless of touched state: a field is verifiable once it has none. */
@@ -558,6 +562,28 @@ function MemberFields({
         <label htmlFor={memberId(index, "specialite")}>Spécialité</label>
         <input placeholder="Ex. Génie logiciel, Réseaux, Data…" {...input("specialite")} />
         {error("specialite")}
+      </div>
+
+      <div className="field">
+        <span className="field-label" id={memberId(index, "premiereInscription-label")}>
+          {team ? "Est-ce sa première inscription au concours ?" : "Est-ce votre première inscription au concours ?"}
+        </span>
+        <div className="pills" role="radiogroup" aria-labelledby={memberId(index, "premiereInscription-label")}>
+          {(["oui", "non"] as const).map((value) => (
+            <label key={value} className="pill" data-checked={member.premiereInscription === value || undefined}>
+              <input
+                type="radio"
+                name={memberId(index, "premiereInscription")}
+                id={value === "oui" ? memberId(index, "premiereInscription") : undefined}
+                value={value}
+                checked={member.premiereInscription === value}
+                onChange={() => onEdit(index, "premiereInscription", value)}
+              />
+              {value === "oui" ? "Oui" : "Non"}
+            </label>
+          ))}
+        </div>
+        {error("premiereInscription")}
       </div>
     </>
   );

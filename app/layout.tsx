@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import SiteHeader from "./components/SiteHeader";
 import { PhotoViewerProvider } from "./components/PhotoViewer";
 import { THEME_SCRIPT, ThemeProvider } from "./lib/theme";
@@ -12,14 +12,13 @@ import "./styles/home.css";
 import "./styles/form.css";
 import "./styles/gallery.css";
 import "./styles/rules.css";
+import "./styles/vote.css";
 import "./styles/admin.css";
 import "./styles/footer.css";
 
 const bodyFont = IBM_Plex_Sans({ variable: "--ff-body", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 const titleFont = Space_Grotesk({ variable: "--ff-title", subsets: ["latin"], display: "swap" });
 const codeFont = JetBrains_Mono({ variable: "--ff-code", subsets: ["latin"], display: "swap" });
-// Only for the logo: its width axis draws the condensed "MBAYA".
-const markFont = Bricolage_Grotesque({ variable: "--ff-mark", subsets: ["latin"], display: "swap", axes: ["wdth"] });
 
 const DESCRIPTION = `${CONTEST_NAME} ${YEAR}, ${EDITION_LABEL} : le concours de programmation où les étudiants présentent l'application qu'ils ont construite, seuls ou en équipe. Inscriptions en ligne.`;
 
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
     title: `${CONTEST_NAME} ${YEAR} — ${EDITION_LABEL}`,
     description: DESCRIPTION,
   },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.png" },
   formatDetection: { telephone: false, address: false, email: false },
 };
 
@@ -50,7 +49,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const fontVariables = [bodyFont, titleFont, codeFont, markFont].map((font) => font.variable).join(" ");
+const fontVariables = [bodyFont, titleFont, codeFont].map((font) => font.variable).join(" ");
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

@@ -23,10 +23,8 @@
   flex: none;
 }
 
-svg.logo-mark {
-  height: 30px;
-  width: auto;
-  color: var(--fg);
+.logo-mark {
+  height: 34px;
 }
 
 .logo-text {
@@ -40,26 +38,22 @@ svg.logo-mark {
   color: var(--vert);
 }
 
-/* Text inside the hexagon logo (components/ContestMark.tsx). */
-.contest-mark-word {
-  font-family: var(--type-mark);
-  font-stretch: 75%;
-  font-variation-settings: "wdth" 75;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+/* The artwork is black: the dark theme puts a white plate behind it. The
+   padding is the same in both themes so nothing moves when switching. */
+.contest-mark {
+  display: inline-flex;
+  flex: none;
+  padding: var(--mark-pad, 4px);
 }
 
-.contest-mark-year {
-  font-family: var(--type-code);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  fill: var(--vert);
+.contest-mark img {
+  display: block;
+  height: 100%;
+  width: auto;
 }
 
-.contest-mark-sub {
-  font-family: var(--type-code);
-  font-weight: 500;
-  letter-spacing: 0.04em;
+:root[data-theme="dark"] .contest-mark {
+  background: #fff;
 }
 
 /* ── Links ─────────────────────────────────────────────────────────────── */

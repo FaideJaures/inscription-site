@@ -18,6 +18,8 @@ export type Member = {
   etablissementCustom: string;
   niveau: string;
   specialite: string;
+  /** First time registering for the contest. "" until answered: there is no default. */
+  premiereInscription: "" | "oui" | "non";
 };
 
 export type Project = {
@@ -57,6 +59,7 @@ export const EMPTY_MEMBER: Member = {
   etablissementCustom: "",
   niveau: "",
   specialite: "",
+  premiereInscription: "",
 };
 
 export const EMPTY_PROJECT: Project = { titre: "", descriptif: "", langages: "", autres: "" };
@@ -89,6 +92,8 @@ export function validateMember(member: Member): MemberErrors {
   else if (!LMD_LEVELS.some((l) => l.value === member.niveau)) errors.niveau = "Niveau inconnu.";
   if (blank(member.specialite)) errors.specialite = "La spécialité est requise.";
   else if (tooLong(member.specialite, LIMITS.medium)) errors.specialite = "Spécialité trop longue.";
+  if (member.premiereInscription !== "oui" && member.premiereInscription !== "non")
+    errors.premiereInscription = "Indiquez si c'est une première inscription.";
   return errors;
 }
 
@@ -179,6 +184,7 @@ export function normalizeRegistration(input: RegistrationInput) {
     etablissement: m.etablissement === OTHER_SCHOOL ? clean(m.etablissementCustom) : clean(m.etablissement),
     niveau: clean(m.niveau),
     specialite: clean(m.specialite),
+    premiereInscription: m.premiereInscription === "oui" ? "oui" : "non",
   }));
   const groupName =
     input.type === "groupe" ? clean(input.groupName) : `${members[0].prenom} ${members[0].nom}`;

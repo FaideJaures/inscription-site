@@ -1,71 +1,29 @@
-import { YEAR } from "@/app/lib/contest";
+import Image from "next/image";
+
+const ARTWORK = {
+  /** MC letters and the "MBAYA CODE" wording. */
+  full: { src: "/brand/logo.png", width: 858, height: 500 },
+  /** The MC letters alone, for places too small to read the wording. */
+  mark: { src: "/brand/mark.png", width: 854, height: 386 },
+};
 
 /**
- * The hexagon badge, redrawn as SVG.
- *
- * The original logo.png is black on a white plate with "2025" baked in: it
- * disappears on the dark canvas and dates itself. Drawn in currentColor, the
- * mark follows the theme and carries whichever year the config says.
+ * The MBAYA CODE logo. The artwork is black on transparent and keeps its
+ * colour: on the dark theme it sits on a white plate (.contest-mark).
  */
 export default function ContestMark({
+  variant,
   className,
-  year = YEAR,
-  title,
+  title = "",
 }: {
+  variant: keyof typeof ARTWORK;
   className?: string;
-  year?: number;
+  /** Alternative text; leave out where a neighbouring text already says it. */
   title?: string;
 }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 600 460"
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-      focusable="false"
-    >
-      <polygon
-        points="248,12 588,128 588,332 248,448 12,350 12,110"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="18"
-        strokeLinejoin="miter"
-      />
-      <text
-        x="300"
-        y="214"
-        textAnchor="middle"
-        fill="currentColor"
-        className="contest-mark-word"
-        fontSize="148"
-        textLength="420"
-        lengthAdjust="spacingAndGlyphs"
-      >
-        MBAYA
-      </text>
-      <text
-        x="300"
-        y="252"
-        textAnchor="middle"
-        className="contest-mark-year"
-        fontSize="34"
-      >
-        {year}
-      </text>
-      <rect x="78" y="262" width="444" height="9" fill="currentColor" />
-      <text
-        x="300"
-        y="340"
-        textAnchor="middle"
-        fill="currentColor"
-        className="contest-mark-sub"
-        fontSize="58"
-        textLength="452"
-        lengthAdjust="spacingAndGlyphs"
-      >
-        {"<CODE/> CONTEST"}
-      </text>
-    </svg>
+    <span className={className ? `contest-mark ${className}` : "contest-mark"}>
+      <Image {...ARTWORK[variant]} alt={title} sizes="320px" loading="eager" />
+    </span>
   );
 }

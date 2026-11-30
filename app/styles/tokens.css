@@ -28,7 +28,6 @@
   --type-body: var(--ff-body), system-ui, sans-serif;
   --type-title: var(--ff-title), var(--ff-body), system-ui, sans-serif;
   --type-code: var(--ff-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --type-mark: var(--ff-mark), var(--ff-title), sans-serif;
 
   --page-max: 1180px;
   --gutter: 24px;

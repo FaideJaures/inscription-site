@@ -17,10 +17,10 @@
   align-content: start;
 }
 
-svg.foot-mark {
-  height: 56px;
-  width: auto;
-  color: var(--fg);
+.foot-mark {
+  --mark-pad: 10px;
+  justify-self: start;
+  height: 116px;
 }
 
 .foot-brand p {

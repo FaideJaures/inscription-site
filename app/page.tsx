@@ -82,7 +82,7 @@ export default function Home() {
       <section className="hero page-wrap">
         <div className="hero-copy">
           <p className="hero-badge">
-            <ContestMark className="hero-badge-mark" />
+            <ContestMark variant="full" className="hero-badge-mark" title={CONTEST_NAME} />
             <span>
               {EDITION_LABEL} · {YEAR}
             </span>

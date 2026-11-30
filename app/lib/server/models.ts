@@ -11,6 +11,8 @@ const memberSchema = new Schema(
     etablissement: String,
     niveau: String,
     specialite: String,
+    /** Absent on registrations made before the question was asked. */
+    premiereInscription: { type: String, enum: ["oui", "non"] },
     emailVerifiedAt: Date,
     phoneVerifiedAt: Date,
   },
@@ -39,6 +41,8 @@ const registrationSchema = new Schema(
     },
     members: { type: [memberSchema], required: true },
     acceptedTermsAt: { type: Date, required: true },
+    /** Set by an admin: the project takes part in the public vote. */
+    votePublishedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
@@ -85,6 +89,37 @@ export type LegacyUserDoc = InferSchemaType<typeof legacyUserSchema>;
 
 export const LegacyUser: Model<LegacyUserDoc> =
   (models.User as Model<LegacyUserDoc>) || model<LegacyUserDoc>("User", legacyUserSchema);
+
+/**
+ * One paid vote. Votes are always summed from the `paid` rows, so there is no
+ * counter to drift. The money itself is an OmniManager order.
+ */
+const voteOrderSchema = new Schema(
+  {
+    /** Unguessable: names the waiting page, and is the order's idempotency key. */
+    token: { type: String, required: true, unique: true },
+    edition: { type: Number, required: true },
+    registrationId: { type: Schema.Types.ObjectId, ref: "Registration", required: true },
+    amount: { type: Number, required: true },
+    votes: { type: Number, required: true },
+    voterPhone: { type: String, required: true },
+    omniOrderId: String,
+    paymentUrl: String,
+    status: { type: String, enum: ["pending", "paid", "failed", "refunded"], default: "pending" },
+    paidAt: Date,
+    /** Last time the waiting page asked OmniManager about this order. */
+    checkedAt: { type: Date, default: null },
+  },
+  { timestamps: true },
+);
+
+voteOrderSchema.index({ omniOrderId: 1 }, { unique: true, partialFilterExpression: { omniOrderId: { $type: "string" } } });
+voteOrderSchema.index({ edition: 1, status: 1, registrationId: 1 });
+
+export type VoteOrderDoc = InferSchemaType<typeof voteOrderSchema>;
+
+export const VoteOrder: Model<VoteOrderDoc> =
+  (models.VoteOrder as Model<VoteOrderDoc>) || model<VoteOrderDoc>("VoteOrder", voteOrderSchema);
 
 /**
  * One proof that someone controls an address or a phone number. Only the

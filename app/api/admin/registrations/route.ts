@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 import connectDB from "@/app/lib/server/mongodb";
+import { BAD_CREDENTIALS, isAdmin, readCredentials } from "@/app/lib/server/adminAuth";
 import { LegacyUser, Registration } from "@/app/lib/server/models";
+import { voteTotals } from "@/app/lib/server/vote";
 import { EDITION } from "@/app/lib/contest";
 import type { AdminRegistration } from "@/app/lib/admin-types";
-
-// Compared against when the address is unknown, so a wrong e-mail and a wrong
-// password take the same time to answer.
-const DUMMY_HASH = "$2b$10$ZfvHqJmmGCbdtTzdT8FlwOexacDzxVJZ.ZrEKbYVOlkOKVjYjKgWO";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -22,24 +19,24 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ message: "Requête illisible." }, { status: 400 });
   }
-  const email = text(body.email).trim().toLowerCase();
-  const password = text(body.password);
-  const scope = body.scope === "archive" ? "archive" : "current";
+  const { email, password } = readCredentials(body);
+  const scope = body?.scope === "archive" ? "archive" : "current";
   if (!email || !password) {
     return NextResponse.json({ message: "E-mail et mot de passe requis." }, { status: 400 });
   }
 
   try {
     await connectDB();
-    const admin = await LegacyUser.findOne({ email, role: "admin" }).lean();
-    const valid = await bcrypt.compare(password, admin?.password || DUMMY_HASH);
-    if (!admin || !valid) {
-      return NextResponse.json({ message: "Identifiants invalides, ou ce compte n'est pas administrateur." }, { status: 401 });
+    if (!(await isAdmin({ email, password }))) {
+      return NextResponse.json({ message: BAD_CREDENTIALS }, { status: 401 });
     }
 
     let registrations: AdminRegistration[];
     if (scope === "current") {
-      const docs = await Registration.find({ edition: EDITION }).sort({ createdAt: -1 }).lean();
+      const [docs, totals] = await Promise.all([
+        Registration.find({ edition: EDITION }).sort({ createdAt: -1 }).lean(),
+        voteTotals(),
+      ]);
       registrations = docs.map((doc) => ({
         id: String(doc._id),
         edition: doc.edition,
@@ -47,6 +44,11 @@ export async function POST(req: Request) {
         groupName: doc.groupName,
         email: doc.email,
         createdAt: new Date(doc.createdAt).toISOString(),
+        vote: {
+          published: Boolean(doc.votePublishedAt),
+          votes: totals.get(String(doc._id))?.votes ?? 0,
+          amount: totals.get(String(doc._id))?.amount ?? 0,
+        },
         project: {
           titre: text(doc.project?.titre),
           descriptif: text(doc.project?.descriptif),
@@ -62,6 +64,7 @@ export async function POST(req: Request) {
           etablissement: text(m.etablissement),
           niveau: text(m.niveau),
           specialite: text(m.specialite),
+          premiereInscription: text(m.premiereInscription),
           emailVerified: Boolean(m.emailVerifiedAt),
           phoneVerified: Boolean(m.phoneVerifiedAt),
         })),
@@ -92,6 +95,7 @@ export async function POST(req: Request) {
           etablissement: text(m.etablissement),
           niveau: text(m.niveau),
           specialite: text(m.specialite),
+          premiereInscription: "",
         })),
       }));
     }

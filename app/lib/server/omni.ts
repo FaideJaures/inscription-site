@@ -6,8 +6,9 @@ import "server-only";
  * confined to the CPE's shop. mbaya itself holds no mail or WhatsApp account.
  *
  *   OMNI_API_URL   e.g. https://console.omni-manager.com
- *   OMNI_API_KEY   omk_live_… (permissions: messages.send, contacts.write)
+ *   OMNI_API_KEY   omk_live_… (permissions: messages.send, contacts.write, and for the vote orders.read, orders.write)
  *   OMNI_SHOP      the shop's id or name
+ *   OMNI_VOTE_PRODUCT, OMNI_WEBHOOK_SECRET   only for the public vote
  */
 
 export class OmniError extends Error {
@@ -34,14 +35,14 @@ export function omniConfigured(): boolean {
   return Boolean(process.env.OMNI_API_URL && process.env.OMNI_API_KEY && process.env.OMNI_SHOP);
 }
 
-async function call<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown, method: "GET" | "POST" = "POST"): Promise<T> {
   const { url, key } = config();
   let response: Response;
   try {
     response = await fetch(`${url}/api/v1${path}`, {
-      method: "POST",
+      method,
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
@@ -78,4 +79,38 @@ export async function sendWhatsApp(to: string, text: string, idempotencyKey: str
     contacts: [{ phone: to, note: "mbaya: code de vérification demandé", expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() }],
   });
   return call<Queued>(`/shops/${shop}/messages`, { channel: "whatsapp", to, text, idempotencyKey });
+}
+
+export type OmniOrder = {
+  id: string;
+  status: string;
+  paymentStatus: string;
+  total: number;
+  currencyCode: string;
+  items: { productId: string | null; quantity: number }[];
+};
+
+export function voteConfigured(): boolean {
+  return omniConfigured() && Boolean(process.env.OMNI_VOTE_PRODUCT && process.env.OMNI_WEBHOOK_SECRET);
+}
+
+/** A prepaid order for `quantity` votes. The key is confined to the CPE's shop, so no shop is named. */
+export function createVoteOrder(input: {
+  token: string;
+  quantity: number;
+  operator: "airtel" | "moov";
+  payerPhone: string;
+  note: string;
+}) {
+  return call<OmniOrder & { paymentUrl: string | null }>("/orders", {
+    idempotencyKey: `mbaya-vote-${input.token}`,
+    items: [{ productId: process.env.OMNI_VOTE_PRODUCT, quantity: input.quantity }],
+    customer: { name: "Vote public MBAYA CODE" },
+    payment: { operator: input.operator, payerPhone: input.payerPhone },
+    note: input.note,
+  });
+}
+
+export function getOrder(id: string) {
+  return call<OmniOrder>(`/orders/${encodeURIComponent(id)}`, undefined, "GET");
 }

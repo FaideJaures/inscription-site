@@ -20,6 +20,7 @@ Tout est dans `app/lib/contest.ts` :
 - `EVENT_DATE` — date de la finale (`"2026-12-12"`), `null` tant qu'elle n'est pas fixée
   (le site affiche alors « Date annoncée prochainement ») ;
 - `REGISTRATION_OPEN` — `false` ferme le formulaire et l'API ;
+- `VOTE_OPEN`, `VOTE_UNIT`, `VOTE_AMOUNTS` — vote du public, prix d'un vote et montants proposés ;
 - `CONTACT_PHONE`, `PARTNERS`, `SCHOOLS`, `PAST_EDITIONS`.
 
 ## Pages
@@ -32,6 +33,7 @@ Tout est dans `app/lib/contest.ts` :
 | `/conditions` | Règlement (13 articles, retranscrits du document original, consultable aussi) |
 | `/galerie` | Toutes les photos des éditions 1 et 2 |
 | `/faq` | Questions fréquentes |
+| `/vote` | Vote payant du public (si `VOTE_OPEN`), puis `/vote/<jeton>` pour suivre un paiement |
 | `/admin` | Espace organisateurs : statistiques, recherche, détail, export CSV, archive 2025 |
 
 ## Données
@@ -55,6 +57,16 @@ Tout est dans `app/lib/contest.ts` :
   `app/lib/registration.ts`), refus si une adresse est déjà inscrite à l'édition.
 - `GET /api/stats` — compteurs agrégés publics (aucune donnée personnelle).
 - `POST /api/admin/registrations` — identifiants dans le corps de la requête, plus dans l'URL.
+
+## Vote du public
+
+Un organisateur publie les projets depuis `/admin` (« Publier au vote »). Chaque vote est une commande
+OmniManager (`POST /api/v1/orders`) ; le webhook `order.payment_changed` et la page de suivi relisent la
+commande avant de compter le vote. Les totaux sont la somme des lignes `paid` de `voteorders`.
+
+À préparer dans OmniManager : un produit « Vote » à 100 XAF publié dans la boutique, sans taxe ni promotion,
+avec un stock très élevé ; le mode « sur place » et un paiement mobile money activés ; une clé avec
+`orders.read` et `orders.write` ; le webhook vers `/api/omni/webhook`. Mettre ensuite `VOTE_OPEN` à `true`.
 
 ## Styles
 

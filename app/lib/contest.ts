@@ -19,7 +19,15 @@ export const EVENT_DATE: string | null = null;
 /** Flip to false to close the form; the pages then say so instead of linking to it. */
 export const REGISTRATION_OPEN = true;
 
-export const CONTACT_PHONE = "+241 02 35 31 34";
+/** Opens the paid public vote: the /vote page, its menu link and the API. */
+export const VOTE_OPEN: boolean = false;
+/** Price of one vote, in FCFA: the price of the OMNI_VOTE_PRODUCT product. */
+export const VOTE_UNIT = 100;
+/** Amounts offered, in FCFA. Multiples of VOTE_UNIT, at most 100 votes each (an API limit). */
+export const VOTE_AMOUNTS = [100, 200, 500, 1000, 2000, 5000];
+
+// Non-breaking spaces: the number never splits over two lines.
+export const CONTACT_PHONE = "+241\u00a002\u00a035\u00a031\u00a034";
 export const CONTACT_PHONE_HREF = "tel:+24102353134";
 
 /** "4ᵉ édition" — the superscript ordinal the French typography expects. */

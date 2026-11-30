@@ -29,10 +29,9 @@
   font-size: 13px;
 }
 
-svg.hero-badge-mark {
-  height: 34px;
-  width: auto;
-  color: var(--fg);
+.hero-badge-mark {
+  --mark-pad: 6px;
+  height: 84px;
 }
 
 .hero h1 {

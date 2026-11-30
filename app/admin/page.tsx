@@ -2,6 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { EDITION, YEAR } from "../lib/contest";
+import { formatAmount, formatVotes } from "../lib/vote";
 import { levelLabel } from "../lib/registration";
 import type { AdminRegistration } from "../lib/admin-types";
 
@@ -18,13 +19,13 @@ const csvCell = (value: string | number) => `"${String(value ?? "").replace(/"/g
 function toCsv(registrations: AdminRegistration[]) {
   const header = [
     "Inscription", "Type", "Date", "Projet", "Langages", "Membre", "Référent",
-    "Prénom", "Nom", "Sexe", "Téléphone", "E-mail", "Établissement", "Niveau", "Spécialité",
+    "Prénom", "Nom", "Sexe", "Téléphone", "E-mail", "Établissement", "Niveau", "Spécialité", "Première inscription",
   ];
   const lines = registrations.flatMap((r) =>
     r.members.map((m, i) =>
       [
         r.groupName, r.registrationType, r.createdAt, r.project.titre, r.project.langages, i + 1, i === 0 ? "oui" : "",
-        m.prenom, m.nom, m.sexe, m.telephone, m.email, m.etablissement, m.niveau, m.specialite,
+        m.prenom, m.nom, m.sexe, m.telephone, m.email, m.etablissement, m.niveau, m.specialite, m.premiereInscription,
       ].map(csvCell).join(";"),
     ),
   );
@@ -68,6 +69,25 @@ export default function AdminPage() {
     }
   }
 
+  async function setPublished(id: string, published: boolean) {
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, id, published }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(payload.message ?? "La modification a échoué.");
+        return;
+      }
+      setRegistrations((previous) => previous.map((r) => (r.id === id && r.vote ? { ...r, vote: { ...r.vote, published } } : r)));
+    } catch {
+      setError("Serveur injoignable. Vérifiez votre connexion.");
+    }
+  }
+
   const logout = () => {
     setAuthed(false);
     setRegistrations([]);
@@ -95,6 +115,7 @@ export default function AdminPage() {
       solo,
       groups: registrations.length - solo,
       participants: members.length,
+      firstTimers: members.filter((m) => m.premiereInscription === "oui").length,
       women: members.filter((m) => m.sexe === "F").length,
       schools: new Set(members.map((m) => m.etablissement.trim().toUpperCase()).filter(Boolean)).size,
     };
@@ -207,6 +228,11 @@ export default function AdminPage() {
         <li>
           <strong>{stats.schools}</strong> {plural(stats.schools, "établissement")}
         </li>
+        {scope === "current" && (
+          <li>
+            <strong>{stats.firstTimers}</strong> {plural(stats.firstTimers, "première")} {plural(stats.firstTimers, "inscription")}
+          </li>
+        )}
         <li>
           <strong>{filtered.length}</strong> {plural(filtered.length, "affichée")}
         </li>
@@ -295,6 +321,21 @@ export default function AdminPage() {
                                 </dd>
                                 <dt>Identifiant</dt>
                                 <dd className="mono">{r.id}</dd>
+                                {r.vote && (
+                                  <>
+                                    <dt>Vote du public</dt>
+                                    <dd>
+                                      {formatVotes(r.vote.votes)} · {formatAmount(r.vote.amount)}{" "}
+                                      <button
+                                        type="button"
+                                        className="button button-outline button-small"
+                                        onClick={() => setPublished(r.id, !r.vote?.published)}
+                                      >
+                                        {r.vote.published ? "Retirer du vote" : "Publier au vote"}
+                                      </button>
+                                    </dd>
+                                  </>
+                                )}
                               </dl>
                             </section>
                             {r.members.map((m, i) => (
@@ -315,6 +356,8 @@ export default function AdminPage() {
                                   <dd>{m.niveau ? levelLabel(m.niveau) : "—"}</dd>
                                   <dt>Spécialité</dt>
                                   <dd>{m.specialite || "—"}</dd>
+                                  <dt>1ʳᵉ inscription</dt>
+                                  <dd>{m.premiereInscription || "—"}</dd>
                                 </dl>
                               </section>
                             ))}

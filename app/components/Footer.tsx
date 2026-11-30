@@ -3,7 +3,7 @@
 import Link from "next/link";
 import ContestMark from "./ContestMark";
 import { useTheme, type ThemeChoice } from "@/app/lib/theme";
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, CONTEST_NAME, EDITION_LABEL, REGISTRATION_OPEN, YEAR } from "@/app/lib/contest";
+import { CONTACT_PHONE, CONTACT_PHONE_HREF, CONTEST_NAME, EDITION_LABEL, REGISTRATION_OPEN, VOTE_OPEN, YEAR } from "@/app/lib/contest";
 
 const THEMES: [ThemeChoice, string][] = [
   ["light", "Clair"],
@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="flag-stripe" aria-hidden="true" />
       <div className="site-foot-grid page-wrap">
         <div className="foot-brand">
-          <ContestMark className="foot-mark" />
+          <ContestMark variant="full" className="foot-mark" title={CONTEST_NAME} />
           <p>
             Le concours de programmation du club de programmation de l&apos;école (CPE). {EDITION_LABEL}, {YEAR}.
           </p>
@@ -34,6 +34,11 @@ export default function Footer() {
             {REGISTRATION_OPEN && (
               <li>
                 <Link href="/inscription">Inscription</Link>
+              </li>
+            )}
+            {VOTE_OPEN && (
+              <li>
+                <Link href="/vote">Vote du public</Link>
               </li>
             )}
             <li>
