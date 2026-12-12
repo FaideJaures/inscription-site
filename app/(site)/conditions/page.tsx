@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "../components/Footer";
-import Reglement from "../components/Reglement";
-import RulesIndex from "../components/RulesIndex";
-import SectionHeading from "../components/SectionHeading";
-import { PhotoButton } from "../components/PhotoViewer";
-import { REGISTRATION_OPEN } from "../lib/contest";
+import Footer from "@/app/components/Footer";
+import Reglement from "@/app/components/Reglement";
+import RulesIndex from "@/app/components/RulesIndex";
+import SectionHeading from "@/app/components/SectionHeading";
+import { PhotoButton } from "@/app/components/PhotoViewer";
+import { REGISTRATION_OPEN } from "@/app/lib/contest";
 
 export const metadata: Metadata = {
   title: "Règlement",

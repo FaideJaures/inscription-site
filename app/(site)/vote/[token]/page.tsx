@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Footer from "../../components/Footer";
-import VoteTracker from "../../components/VoteTracker";
+import Footer from "@/app/components/Footer";
+import VoteTracker from "@/app/components/VoteTracker";
 
 export const metadata: Metadata = {
   title: "Votre vote",

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Footer from "../components/Footer";
-import SectionHeading from "../components/SectionHeading";
-import VoteBoard from "../components/VoteBoard";
-import { VOTE_OPEN, VOTE_UNIT } from "../lib/contest";
-import { formatAmount } from "../lib/vote";
+import Footer from "@/app/components/Footer";
+import SectionHeading from "@/app/components/SectionHeading";
+import VoteBoard from "@/app/components/VoteBoard";
+import { VOTE_OPEN, VOTE_UNIT } from "@/app/lib/contest";
+import { formatAmount } from "@/app/lib/vote";
 
 export const metadata: Metadata = {
   title: "Vote du public",

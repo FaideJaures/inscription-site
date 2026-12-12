@@ -4,6 +4,17 @@ Site d'inscription de la 4ᵉ édition : accueil avec compteurs en direct, photo
 passées, partenaires et écoles, règlement, FAQ, inscription solo ou en équipe en plusieurs étapes
 et espace organisateurs. Thème clair ou sombre, au choix du visiteur.
 
+## Mode enquête (actif)
+
+Le site est pour l'instant réduit à l'enquête « Le numérique au Gabon et MBAYA CODE CONTEST », servie à
+la racine, et à `/admin` (résultats et export CSV, puis les inscriptions). Les autres pages renvoient à
+l'enquête et leurs API répondent 404 (`proxy.ts`). Mettre `SURVEY_MODE` à `false` dans
+`app/lib/survey-mode.ts` puis redéployer remet tout le site en ligne.
+
+- Questions : `app/lib/survey.ts` (formulaire, contrôle serveur et résultats lisent ce fichier).
+- Pages : `app/(survey)/` ; le reste du site est dans `app/(site)/`.
+- Réponses : collection `surveyresponses`, une par adresse e-mail (non vérifiée).
+
 ## Démarrer
 
 ```bash

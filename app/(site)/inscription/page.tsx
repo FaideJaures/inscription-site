@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "../components/Footer";
-import InscriptionExperience from "../components/InscriptionExperience";
-import SectionHeading from "../components/SectionHeading";
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, REGISTRATION_OPEN, YEAR } from "../lib/contest";
+import Footer from "@/app/components/Footer";
+import InscriptionExperience from "@/app/components/InscriptionExperience";
+import SectionHeading from "@/app/components/SectionHeading";
+import { CONTACT_PHONE, CONTACT_PHONE_HREF, REGISTRATION_OPEN, YEAR } from "@/app/lib/contest";
 
 export const metadata: Metadata = {
   title: "Inscription",

@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import Accordion from "./components/Accordion";
-import ArticlesModal, { RedirectIcon } from "./components/ArticlesModal";
-import ContestMark from "./components/ContestMark";
-import EditionMosaic from "./components/EditionMosaic";
-import Footer from "./components/Footer";
-import SectionHeading from "./components/SectionHeading";
-import TerminalStats from "./components/TerminalStats";
+import Accordion from "@/app/components/Accordion";
+import ArticlesModal, { RedirectIcon } from "@/app/components/ArticlesModal";
+import ContestMark from "@/app/components/ContestMark";
+import EditionMosaic from "@/app/components/EditionMosaic";
+import Footer from "@/app/components/Footer";
+import SectionHeading from "@/app/components/SectionHeading";
+import TerminalStats from "@/app/components/TerminalStats";
 import {
   CONTEST_NAME,
   EDITION,
@@ -18,8 +18,8 @@ import {
   REGISTRATION_OPEN,
   SCHOOLS,
   YEAR,
-} from "./lib/contest";
-import { FAQ_TEASER } from "./lib/faq";
+} from "@/app/lib/contest";
+import { FAQ_TEASER } from "@/app/lib/faq";
 
 /** The contest in four "files". `projet.md` is the tall one in the bento grid. */
 const FILES = [

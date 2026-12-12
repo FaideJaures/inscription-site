@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Accordion from "../components/Accordion";
-import Footer from "../components/Footer";
-import SectionHeading from "../components/SectionHeading";
-import { FAQ } from "../lib/faq";
-import { CONTACT_PHONE, CONTACT_PHONE_HREF } from "../lib/contest";
+import Accordion from "@/app/components/Accordion";
+import Footer from "@/app/components/Footer";
+import SectionHeading from "@/app/components/SectionHeading";
+import { FAQ } from "@/app/lib/faq";
+import { CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/app/lib/contest";
 
 export const metadata: Metadata = {
   title: "Questions fréquentes",

@@ -1,12 +1,14 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { EDITION, YEAR } from "../lib/contest";
-import { formatAmount, formatVotes } from "../lib/vote";
-import { levelLabel } from "../lib/registration";
-import type { AdminRegistration } from "../lib/admin-types";
+import { EDITION, YEAR } from "@/app/lib/contest";
+import { formatAmount, formatVotes } from "@/app/lib/vote";
+import { levelLabel } from "@/app/lib/registration";
+import type { AdminRegistration } from "@/app/lib/admin-types";
+import SurveyResults from "@/app/components/SurveyResults";
 
 type Scope = "current" | "archive";
+type View = "survey" | "registrations";
 
 const formatDate = (iso: string) =>
   iso
@@ -40,6 +42,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scope, setScope] = useState<Scope>("current");
+  const [view, setView] = useState<View>("survey");
   const [registrations, setRegistrations] = useState<AdminRegistration[]>([]);
   const [query, setQuery] = useState("");
   const [openRow, setOpenRow] = useState<string | null>(null);
@@ -94,6 +97,7 @@ export default function AdminPage() {
     setPassword("");
     setQuery("");
     setScope("current");
+    setView("survey");
   };
 
   const filtered = useMemo(() => {
@@ -152,7 +156,7 @@ export default function AdminPage() {
           <div className="admin-login-body">
             <p className="sec-label">{"// espace organisateurs"}</p>
             <h1>Connexion</h1>
-            <p className="admin-login-lead">Les inscriptions de l&apos;édition {YEAR}, et l&apos;archive de l&apos;édition précédente.</p>
+            <p className="admin-login-lead">Les résultats de l&apos;enquête, et les inscriptions au concours.</p>
             <div className="field">
               <label htmlFor="admin-email">E-mail</label>
               <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -179,6 +183,36 @@ export default function AdminPage() {
   const shownYear = scope === "current" ? YEAR : YEAR - 1;
   const toggle = (id: string) => setOpenRow((current) => (current === id ? null : id));
 
+  if (view === "survey") {
+    return (
+      <main id="top" className="page-wrap admin">
+        <header className="admin-head">
+          <div>
+            <p className="sec-label">{"// admin — enquête"}</p>
+            <h1>Le numérique au Gabon</h1>
+          </div>
+          <button type="button" className="button button-outline button-small" onClick={logout}>
+            Déconnexion
+          </button>
+        </header>
+        <div className="tabs" role="tablist" aria-label="Rubrique">
+          {(
+            [
+              ["survey", "Enquête"],
+              ["registrations", "Inscriptions"],
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" role="tab" className="tab" aria-selected={view === value} onClick={() => setView(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <SurveyResults email={email} password={password} />
+      </main>
+    );
+  }
+
   return (
     <main id="top" className="page-wrap admin">
       <header className="admin-head">
@@ -198,6 +232,19 @@ export default function AdminPage() {
           </button>
         </div>
       </header>
+
+      <div className="tabs" role="tablist" aria-label="Rubrique">
+        {(
+          [
+            ["survey", "Enquête"],
+            ["registrations", "Inscriptions"],
+          ] as const
+        ).map(([value, label]) => (
+          <button key={value} type="button" role="tab" className="tab" aria-selected={view === value} onClick={() => setView(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="tabs" role="tablist" aria-label="Édition affichée">
         {(

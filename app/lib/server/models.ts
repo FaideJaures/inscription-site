@@ -166,3 +166,21 @@ export type RateCounterDoc = InferSchemaType<typeof rateCounterSchema>;
 
 export const RateCounter: Model<RateCounterDoc> =
   (models.RateCounter as Model<RateCounterDoc>) || model<RateCounterDoc>("RateCounter", rateCounterSchema);
+
+/** One filled questionnaire. `answers` and `others` follow app/lib/survey.ts. */
+const surveyResponseSchema = new Schema(
+  {
+    /** One answer per address. The address is not verified. */
+    email: { type: String, required: true, unique: true },
+    profile: { type: String, required: true },
+    answers: { type: Schema.Types.Mixed, required: true },
+    others: { type: Schema.Types.Mixed, default: {} },
+    consentAt: { type: Date, required: true },
+  },
+  { timestamps: true, minimize: false },
+);
+
+export type SurveyResponseDoc = InferSchemaType<typeof surveyResponseSchema>;
+
+export const SurveyResponse: Model<SurveyResponseDoc> =
+  (models.SurveyResponse as Model<SurveyResponseDoc>) || model<SurveyResponseDoc>("SurveyResponse", surveyResponseSchema);

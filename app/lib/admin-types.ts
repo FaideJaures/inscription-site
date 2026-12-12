@@ -26,3 +26,12 @@ export type AdminRegistration = {
   project: { titre: string; descriptif: string; langages: string; autres: string };
   members: AdminMember[];
 };
+
+export type SurveyEntry = {
+  id: string;
+  createdAt: string;
+  profile: string;
+  answers: Record<string, string | string[]>;
+  /** The text typed beside "Autre", by question. */
+  others: Record<string, string>;
+};

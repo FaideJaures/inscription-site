@@ -194,3 +194,108 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* ── Survey results ────────────────────────────────────────────────────── */
+
+.survey-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.survey-section {
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.survey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.survey-n {
+  color: var(--fg-soft);
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+.survey-bars,
+.survey-texts,
+.survey-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.survey-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+
+.survey-count {
+  font-family: var(--type-code);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.survey-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--surface-2);
+}
+
+.survey-bar span {
+  display: block;
+  height: 100%;
+  background: var(--vert);
+}
+
+.survey-others {
+  margin-top: 10px;
+  color: var(--fg-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.survey-texts {
+  max-height: 320px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.survey-texts li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.survey-people li {
+  margin-bottom: 6px;
+}
+
+.survey-people button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+
+.survey-answer {
+  display: contents;
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "../../components/Footer";
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, EDITION_LABEL, EVENT_DATE_LABEL, YEAR } from "../../lib/contest";
+import Footer from "@/app/components/Footer";
+import { CONTACT_PHONE, CONTACT_PHONE_HREF, EDITION_LABEL, EVENT_DATE_LABEL, YEAR } from "@/app/lib/contest";
 
 export const metadata: Metadata = {
   title: "Inscription enregistrée",

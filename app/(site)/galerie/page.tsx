@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Footer from "../components/Footer";
-import SectionHeading from "../components/SectionHeading";
-import { PhotoButton, type Photo } from "../components/PhotoViewer";
-import { EDITION, PAST_EDITIONS, REGISTRATION_OPEN, YEAR, editionPhotos } from "../lib/contest";
+import Footer from "@/app/components/Footer";
+import SectionHeading from "@/app/components/SectionHeading";
+import { PhotoButton, type Photo } from "@/app/components/PhotoViewer";
+import { EDITION, PAST_EDITIONS, REGISTRATION_OPEN, YEAR, editionPhotos } from "@/app/lib/contest";
 
 export const metadata: Metadata = {
   title: "Éditions passées",
